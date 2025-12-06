@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ERP Mini System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.08s ease,
+        box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 8px rgba(37, 99, 235, 0.18);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease;
+      background: #f9fafb;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+      background: #fff;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    /* Login Page */
+    #loginPage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-container {
+      max-width: 380px;
+      width: 100%;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .login-header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .login-header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-top: 6px;
+    }
+
+    .login-footer {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .login-footer code {
+      background: #e5e7eb;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+
+    /* App Layout */
+    #app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    header {
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #a855f7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #eff6ff;
+    }
+
+    .brand-text {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .user-pill {
+      background: rgba(148, 163, 184, 0.2);
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .role-chip {
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: rgba(52, 211, 153, 0.1);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    /* Sidebar / Nav */
+    nav {
+      width: 220px;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 10px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      margin: 6px 4px 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.06s ease;
+    }
+
+    .nav-btn span.icon {
+      font-size: 0.9rem;
+      width: 18px;
+      text-align: center;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      background: rgba(37, 99, 235, 0.15);
+      color: #bfdbfe;
+      transform: translateY(-1px);
+    }
+
+    .nav-footer {
+      margin-top: auto;
+      font-size: 0.7rem;
+      color: #6b7280;
+      padding: 0 4px;
+    }
+
+    /* Main content */
+    main {
+      flex: 1;
+      padding: 14px;
+      overflow: auto;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.18s ease-in-out;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section-header {
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-header h2 {
+      font-size: 1.1rem;
+    }
+
+    .section-header small {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0f172a, #111827);
+      color: #e5e7eb;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card h3 {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .kpi-card .value {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .kpi-card .badge-kpi {
+      font-size: 0.7rem;
+      color: #a5b4fc;
+      margin-top: 4px;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -40% -60% 40%;
+      background: radial-gradient(circle at top, rgba(59, 130, 246, 0.45), transparent 55%);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .layout-two {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 2fr 3fr;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 600px;
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: #f9fafb;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:hover td {
+      background: #f3f4f6;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .flex {
+      display: flex;
+      gap: 8px;
+    }
+
+    .flex-wrap {
+      flex-wrap: wrap;
+    }
+
+    .justify-between {
+      justify-content: space-between;
+    }
+
+    .mt-2 {
+      margin-top: 8px;
+    }
+
+    .mt-3 {
+      margin-top: 12px;
+    }
+
+    .mt-4 {
+      margin-top: 16px;
+    }
+
+    .mb-1 {
+      margin-bottom: 4px;
+    }
+
+    .mb-2 {
+      margin-bottom: 8px;
+    }
+
+    .text-muted {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .align-center {
+      align-items: center;
+    }
+
+    .search-input {
+      max-width: 210px;
+    }
+
+    /* Mobile nav (hamburger) */
+    .hamburger {
+      display: none;
+      border: none;
+      background: transparent;
+      color: #e5e7eb;
+      font-size: 1.4rem;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        flex-direction: column;
+      }
+
+      nav {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 10px;
+      }
+
+      .nav-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: 0.8rem;
+        padding-inline: 6px;
+      }
+
+      .nav-section-title,
+      .nav-footer {
+        display: none;
+      }
+
+      main {
+        padding: 10px;
+      }
+
+      .layout-two {
+        grid-template-columns: 1fr;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hamburger {
+        display: inline-block;
+      }
+
+      .app-shell {
+        flex-direction: column;
+      }
+
+      nav {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+      }
+
+      nav.open {
+        display: flex;
+      }
+
+      .nav-btn {
+        justify-content: flex-start;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+      }
+
+      .user-info {
+        font-size: 0.72rem;
+      }
+    }
+
+    /* Print styles - only show reports */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      header,
+      nav,
+      .no-print {
+        display: none !important;
+      }
+
+      main {
+        padding: 0;
+      }
+
+      .section {
+        display: none !important;
+      }
+
+      #reportsSection,
+      #reportsSection * {
+        display: block !important;
+        visibility: visible !important;
+      }
+
+      #reportsSection {
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border: none;
+      }
+
+      .card {
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      .table-wrapper {
+        overflow: visible;
+      }
+
+      table {
+        min-width: 0;
+      }
+
+      .btn,
+      .search-input,
+      input,
+      select {
+        display: none !important;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN PAGE -->
+  <div id="loginPage">
+    <div class="login-container card">
+      <div class="login-header">
+        <h1>ERP Mini System</h1>
+        <p>Sign in to continue</p>
+        <div class="badge">Demo Roles: Admin / Manager / Staff</div>
+      </div>
+      <div id="loginError" class="error hidden"></div>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="admin / manager / staff" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••••" />
+      </div>
+      <button id="loginBtn" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
+        Login
+      </button>
+
+      <div class="login-footer">
+        <div>Demo credentials:</div>
+        <div>Admin → <code>admin / admin123</code></div>
+        <div>Manager → <code>manager / manager123</code></div>
+        <div>Staff → <code>staff / staff123</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <header class="no-print">
+      <div class="brand">
+        <div class="brand-icon">E</div>
+        <div>
+          <div class="brand-text">ERP Mini</div>
+          <div class="brand-sub">Internal demo console</div>
+        </div>
+      </div>
+      <button class="hamburger" id="hamburgerBtn">☰</button>
+      <div class="user-info">
+        <div class="user-pill">
+          <span id="userNameLabel">User</span>
+          <span class="role-chip" id="userRoleLabel">Role</span>
+        </div>
+        <button class="btn btn-outline btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <nav class="no-print" id="sideNav">
+        <div class="nav-section-title">Main</div>
+        <button class="nav-btn active" data-section="dashboardSection">
+          <span class="icon">🏠</span> Dashboard
+        </button>
+        <button class="nav-btn" data-section="inventorySection">
+          <span class="icon">📦</span> Inventory
+        </button>
+        <button class="nav-btn" data-section="salesSection">
+          <span class="icon">🧾</span> Sales
+        </button>
+        <button class="nav-btn" data-section="purchaseSection" id="purchaseNavBtn">
+          <span class="icon">📥</span> Purchase
+        </button>
+        <div class="nav-section-title">Reports</div>
+        <button class="nav-btn" data-section="reportsSection" id="reportsNavBtn">
+          <span class="icon">📊</span> Reports
+        </button>
+        <div class="nav-footer">
+          <div>Local demo only</div>
+          <div>Data stored in browser</div>
+        </div>
+      </nav>
+
+      <main>
+        <!-- DASHBOARD -->
+        <section id="dashboardSection" class="section active">
+          <div class="section-header">
+            <div>
+              <h2>Dashboard</h2>
+              <small>Quick overview of your mini ERP</small>
+            </div>
+          </div>
+          <div class="cards-grid">
+            <div class="kpi-card">
+              <h3>Total Products</h3>
+              <div class="value" id="kpiProducts">0</div>
+              <div class="badge-kpi">Inventory items</div>
+            </div>
+            <div class="kpi-card">
+              <h3>Total Sales</h3>
+              <div class="value" id="kpiSales">0</div>
+              <div class="badge-kpi">Invoices recorded</div>
+            </div>
+            <div class="kpi-card">
+              <h3>Total Purchases</h3>
+              <div class="value" id="kpiPurchases">0</div>
+              <div class="badge-kpi">Purchase entries</div>
+            </div>
+          </div>
+
+          <div class="layout-two mt-2">
+            <div class="card">
+              <h3 class="mb-2" style="font-size: 0.95rem;">Recent Sales</h3>
+              <p class="text-muted mb-2">
+                Last 5 sales entries
+              </p>
+              <div class="table-wrapper" id="recentSalesWrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Invoice</th>
+                      <th>Date</th>
+                      <th>Customer</th>
+                      <th>Product</th>
+                      <th>Qty</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentSalesBody">
+                    <tr>
+                      <td colspan="6">No sales yet</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="mb-2" style="font-size: 0.95rem;">Inventory Snapshot</h3>
+              <p class="text-muted mb-2">
+                Top 5 products by stock
+              </p>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Qty</th>
+                      <th>Unit Price</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventorySnapshotBody">
+                    <tr>
+                      <td colspan="4">No products yet</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- INVENTORY -->
+        <section id="inventorySection" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Inventory</h2>
+              <small>Manage your products</small>
+            </div>
+            <div class="flex flex-wrap align-center">
+              <input
+                type="text"
+                id="inventorySearch"
+                class="search-input"
+                placeholder="Search by name or category"
+              />
+            </div>
+          </div>
+
+          <div class="layout-two">
+            <div class="card">
+              <h3 style="font-size: 0.95rem;" class="mb-2">Product Form</h3>
+              <p class="text-muted mb-2">
+                Add or update a product in your inventory.
+              </p>
+              <input type="hidden" id="productIndex" />
+              <div class="field">
+                <label for="productId">Product ID</label>
+                <input id="productId" type="text" placeholder="P-001" />
+              </div>
+              <div class="field">
+                <label for="productName">Product Name</label>
+                <input id="productName" type="text" placeholder="Item name" />
+              </div>
+              <div class="field">
+                <label for="productCategory">Category</label>
+                <input
+                  id="productCategory"
+                  type="text"
+                  placeholder="Category name"
+                />
+              </div>
+              <div class="field">
+                <label for="productQty">Quantity</label>
+                <input id="productQty" type="number" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="productPrice">Unit Price</label>
+                <input id="productPrice" type="number" step="0.01" min="0" />
+              </div>
+              <div class="flex justify-between mt-3">
+                <button class="btn btn-outline" id="resetProductBtn">
+                  Clear
+                </button>
+                <button class="btn btn-primary" id="saveProductBtn">
+                  Save Product
+                </button>
+              </div>
+              <p id="productFormInfo" class="text-muted mt-2"></p>
+            </div>
+
+            <div class="card">
+              <div class="flex justify-between align-center mb-1">
+                <h3 style="font-size: 0.95rem;">Product List</h3>
+                <span class="pill">
+                  <span style="margin-right: 4px;">●</span>
+                  <span id="productCountLabel">0 items</span>
+                </span>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Qty</th>
+                      <th>Unit Price</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SALES -->
+        <section id="salesSection" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Sales</h2>
+              <small>Record sales invoices</small>
+            </div>
+            <div class="flex flex-wrap align-center">
+              <input
+                type="date"
+                id="salesFilterDate"
+                class="search-input"
+                style="max-width: 150px;"
+              />
+              <button class="btn btn-outline btn-sm" id="clearSalesFilter">
+                Clear Filter
+              </button>
+            </div>
+          </div>
+
+          <div class="layout-two">
+            <div class="card">
+              <h3 style="font-size: 0.95rem;" class="mb-2">New Sale</h3>
+              <p class="text-muted mb-2">
+                Fill the details to add a new sales entry.
+              </p>
+              <div class="field">
+                <label for="invoiceNo">Invoice No</label>
+                <input id="invoiceNo" type="text" placeholder="INV-001" />
+              </div>
+              <div class="field">
+                <label for="saleDate">Date</label>
+                <input id="saleDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="customerName">Customer Name</label>
+                <input
+                  id="customerName"
+                  type="text"
+                  placeholder="Customer name"
+                />
+              </div>
+              <div class="field">
+                <label for="saleProduct">Product</label>
+                <select id="saleProduct"></select>
+              </div>
+              <div class="field">
+                <label for="saleQty">Quantity</label>
+                <input id="saleQty" type="number" min="1" value="1" />
+              </div>
+              <div class="field">
+                <label for="saleAmount">Total Amount</label>
+                <input
+                  id="saleAmount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  readonly
+                />
+              </div>
+              <div class="flex justify-between mt-3">
+                <button class="btn btn-outline" id="resetSaleBtn">
+                  Clear
+                </button>
+                <button class="btn btn-primary" id="saveSaleBtn">
+                  Save Sale
+                </button>
+              </div>
+              <p id="saleFormInfo" class="text-muted mt-2"></p>
+            </div>
+
+            <div class="card">
+              <div class="flex justify-between align-center mb-1">
+                <h3 style="font-size: 0.95rem;">Sales List</h3>
+                <span class="pill">
+                  <span style="margin-right: 4px;">🧾</span>
+                  <span id="salesCountLabel">0 invoices</span>
+                </span>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Invoice</th>
+                      <th>Date</th>
+                      <th>Customer</th>
+                      <th>Product</th>
+                      <th>Qty</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="salesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PURCHASE -->
+        <section id="purchaseSection" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Purchase</h2>
+              <small>Record supplier purchases</small>
+            </div>
+            <div class="flex flex-wrap align-center">
+              <input
+                type="date"
+                id="purchaseFilterDate"
+                class="search-input"
+                style="max-width: 150px;"
+              />
+              <button class="btn btn-outline btn-sm" id="clearPurchaseFilter">
+                Clear Filter
+              </button>
+            </div>
+          </div>
+
+          <div class="layout-two">
+            <div class="card">
+              <h3 style="font-size: 0.95rem;" class="mb-2">New Purchase</h3>
+              <p class="text-muted mb-2">
+                Add purchase details from your suppliers.
+              </p>
+              <div class="field">
+                <label for="purchaseId">Purchase ID</label>
+                <input id="purchaseId" type="text" placeholder="PO-001" />
+              </div>
+              <div class="field">
+                <label for="purchaseDate">Date</label>
+                <input id="purchaseDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="supplierName">Supplier Name</label>
+                <input
+                  id="supplierName"
+                  type="text"
+                  placeholder="Supplier name"
+                />
+              </div>
+              <div class="field">
+                <label for="purchaseProduct">Product</label>
+                <select id="purchaseProduct"></select>
+              </div>
+              <div class="field">
+                <label for="purchaseQty">Quantity</label>
+                <input id="purchaseQty" type="number" min="1" value="1" />
+              </div>
+              <div class="field">
+                <label for="purchasePrice">Purchase Price</label>
+                <input
+                  id="purchasePrice"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                />
+              </div>
+              <div class="field">
+                <label for="purchaseAmount">Total Amount</label>
+                <input
+                  id="purchaseAmount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  readonly
+                />
+              </div>
+              <div class="flex justify-between mt-3">
+                <button class="btn btn-outline" id="resetPurchaseBtn">
+                  Clear
+                </button>
+                <button class="btn btn-primary" id="savePurchaseBtn">
+                  Save Purchase
+                </button>
+              </div>
+              <p id="purchaseFormInfo" class="text-muted mt-2"></p>
+            </div>
+
+            <div class="card">
+              <div class="flex justify-between align-center mb-1">
+                <h3 style="font-size: 0.95rem;">Purchase List</h3>
+                <span class="pill">
+                  <span style="margin-right: 4px;">📥</span>
+                  <span id="purchaseCountLabel">0 entries</span>
+                </span>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Purchase ID</th>
+                      <th>Date</th>
+                      <th>Supplier</th>
+                      <th>Product</th>
+                      <th>Qty</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="purchaseBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="reportsSection" class="section">
+          <div class="section-header no-print">
+            <div>
+              <h2>Reports</h2>
+              <small>Print-friendly summaries</small>
+            </div>
+            <div class="flex flex-wrap align-center">
+              <button class="btn btn-outline btn-sm" id="refreshReportsBtn">
+                Refresh
+              </button>
+              <button class="btn btn-primary btn-sm" id="printReportsBtn">
+                Print / Save as PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="card" id="reportArea">
+            <h2 style="text-align: center; margin-bottom: 12px;">
+              ERP Mini System – Reports
+            </h2>
+            <p class="text-muted" style="text-align: center; margin-bottom: 14px;">
+              Inventory and Sales Summary
+            </p>
+
+            <!-- Inventory Report -->
+            <h3 class="mb-1">Inventory Report</h3>
+            <p class="text-muted mb-2">
+              Products with current stock and valuation.
+            </p>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Stock Value</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryReportBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Sales Summary -->
+            <h3 class="mb-1 mt-4">Sales Summary</h3>
+            <p class="text-muted mb-2">
+              Aggregated details of recorded sales.
+            </p>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody id="salesSummaryBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Product-wise Sales -->
+            <h4 class="mb-1 mt-3" style="font-size: 0.9rem;">
+              Product-wise Sales
+            </h4>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Total Qty</th>
+                    <th>Total Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="productSalesSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ======= Data & Helpers =======
+    const USERS = [
+      { username: "admin", password: "admin123", role: "Admin" },
+      { username: "manager", password: "manager123", role: "Manager" },
+      { username: "staff", password: "staff123", role: "Staff" },
+    ];
+
+    const LS_KEYS = {
+      PRODUCTS: "erp_products",
+      SALES: "erp_sales",
+      PURCHASES: "erp_purchases",
+    };
+
+    let state = {
+      currentUser: null,
+      products: [],
+      sales: [],
+      purchases: [],
+    };
+
+    function loadFromStorage() {
+      state.products = JSON.parse(localStorage.getItem(LS_KEYS.PRODUCTS) || "[]");
+      state.sales = JSON.parse(localStorage.getItem(LS_KEYS.SALES) || "[]");
+      state.purchases = JSON.parse(
+        localStorage.getItem(LS_KEYS.PURCHASES) || "[]"
+      );
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(LS_KEYS.PRODUCTS, JSON.stringify(state.products));
+      localStorage.setItem(LS_KEYS.SALES, JSON.stringify(state.sales));
+      localStorage.setItem(LS_KEYS.PURCHASES, JSON.stringify(state.purchases));
+    }
+
+    function formatCurrency(num) {
+      if (isNaN(num) || num === null) return "0.00";
+      return Number(num).toFixed(2);
+    }
+
+    function formatDate(str) {
+      if (!str) return "-";
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return str;
+      return d.toISOString().slice(0, 10);
+    }
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    // ======= Login & App Init =======
+    function handleLogin() {
+      const username = el("username").value.trim();
+      const password = el("password").value.trim();
+      const errorEl = el("loginError");
+      errorEl.classList.add("hidden");
+
+      const user = USERS.find(
+        (u) => u.username === username && u.password === password
+      );
+      if (!user) {
+        errorEl.textContent = "Invalid username or password.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      state.currentUser = user;
+      el("userNameLabel").textContent = user.username;
+      el("userRoleLabel").textContent = user.role;
+
+      el("loginPage").classList.add("hidden");
+      el("app").classList.remove("hidden");
+
+      loadFromStorage();
+      refreshAll();
+      updateRoleUI();
+    }
+
+    function handleLogout() {
+      state.currentUser = null;
+      el("app").classList.add("hidden");
+      el("loginPage").classList.remove("hidden");
+      el("username").value = "";
+      el("password").value = "";
+      el("loginError").classList.add("hidden");
+    }
+
+    function updateRoleUI() {
+      const role = state.currentUser?.role || "Staff";
+      const purchaseNavBtn = el("purchaseNavBtn");
+      const reportsNavBtn = el("reportsNavBtn");
+
+      if (role === "Admin") {
+        purchaseNavBtn.classList.remove("hidden");
+        reportsNavBtn.classList.remove("hidden");
+        el("productFormInfo").textContent =
+          "Admin can add, edit and delete products.";
+      } else if (role === "Manager") {
+        purchaseNavBtn.classList.remove("hidden");
+        reportsNavBtn.classList.remove("hidden");
+        el("productFormInfo").textContent =
+          "Manager can add and edit products. Delete is restricted to Admin.";
+      } else {
+        // Staff
+        purchaseNavBtn.classList.add("hidden");
+        reportsNavBtn.classList.add("hidden");
+        el("productFormInfo").textContent =
+          "Staff can only view inventory here. Use Sales module to add sales entries.";
+      }
+
+      renderInventoryTable();
+    }
+
+    // ======= Navigation =======
+    function showSection(sectionId) {
+      document
+        .querySelectorAll(".section")
+        .forEach((sec) => sec.classList.remove("active"));
+      document.getElementById(sectionId).classList.add("active");
+
+      document
+        .querySelectorAll("nav .nav-btn")
+        .forEach((btn) => btn.classList.remove("active"));
+      const navBtn = document.querySelector(
+        `nav .nav-btn[data-section="${sectionId}"]`
+      );
+      if (navBtn) navBtn.classList.add("active");
+
+      const sideNav = el("sideNav");
+      if (sideNav.classList.contains("open")) {
+        sideNav.classList.remove("open");
+      }
+
+      if (sectionId === "reportsSection") {
+        generateReports();
+      }
+    }
+
+    // ======= Dashboard =======
+    function refreshDashboard() {
+      el("kpiProducts").textContent = state.products.length;
+      el("kpiSales").textContent = state.sales.length;
+      el("kpiPurchases").textContent = state.purchases.length;
+
+      // Recent sales (last 5)
+      const recent = [...state.sales]
+        .slice()
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .slice(0, 5);
+      const body = el("recentSalesBody");
+      body.innerHTML = "";
+
+      if (recent.length === 0) {
+        body.innerHTML =
+          '<tr><td colspan="6">No sales recorded yet.</td></tr>';
+      } else {
+        recent.forEach((s, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${s.invoice}</td>
+            <td>${formatDate(s.date)}</td>
+            <td>${s.customer}</td>
+            <td>${s.product}</td>
+            <td>${s.qty}</td>
+            <td>${formatCurrency(s.amount)}</td>
+          `;
+          body.appendChild(tr);
+        });
+      }
+
+      // Inventory snapshot (top 5 by qty)
+      const snapshotBody = el("inventorySnapshotBody");
+      snapshotBody.innerHTML = "";
+      if (state.products.length === 0) {
+        snapshotBody.innerHTML =
+          '<tr><td colspan="4">No products defined.</td></tr>';
+      } else {
+        const top = [...state.products]
+          .slice()
+          .sort((a, b) => b.qty - a.qty)
+          .slice(0, 5);
+        top.forEach((p) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${p.name}</td>
+            <td>${p.category || "-"}</td>
+            <td>${p.qty}</td>
+            <td>${formatCurrency(p.price)}</td>
+          `;
+          snapshotBody.appendChild(tr);
+        });
+      }
+    }
+
+    // ======= Inventory =======
+    function resetProductForm() {
+      el("productIndex").value = "";
+      el("productId").value = "";
+      el("productName").value = "";
+      el("productCategory").value = "";
+      el("productQty").value = "0";
+      el("productPrice").value = "";
+    }
+
+    function saveProduct() {
+      const role = state.currentUser?.role;
+      if (!role || (role !== "Admin" && role !== "Manager")) {
+        alert("Only Admin and Manager can add or edit products.");
+        return;
+      }
+
+      const id = el("productId").value.trim();
+      const name = el("productName").value.trim();
+      const category = el("productCategory").value.trim();
+      const qty = parseFloat(el("productQty").value) || 0;
+      const price = parseFloat(el("productPrice").value) || 0;
+      const idx = el("productIndex").value;
+
+      if (!id || !name) {
+        alert("Product ID and Name are required.");
+        return;
+      }
+
+      const product = { id, name, category, qty, price };
+
+      if (idx === "") {
+        state.products.push(product);
+      } else {
+        state.products[idx] = product;
+      }
+
+      saveToStorage();
+      renderInventoryTable();
+      populateProductDropdowns();
+      refreshDashboard();
+      el("productFormInfo").textContent = "Product saved successfully.";
+      setTimeout(() => (el("productFormInfo").textContent = ""), 2000);
+      resetProductForm();
+    }
+
+    function editProduct(index) {
+      const p = state.products[index];
+      el("productIndex").value = index;
+      el("productId").value = p.id;
+      el("productName").value = p.name;
+      el("productCategory").value = p.category;
+      el("productQty").value = p.qty;
+      el("productPrice").value = p.price;
+    }
+
+    function deleteProduct(index) {
+      const role = state.currentUser?.role;
+      if (role !== "Admin") {
+        alert("Only Admin can delete products.");
+        return;
+      }
+      if (!confirm("Delete this product?")) return;
+      state.products.splice(index, 1);
+      saveToStorage();
+      renderInventoryTable();
+      populateProductDropdowns();
+      refreshDashboard();
+    }
+
+    function renderInventoryTable() {
+      const body = el("inventoryBody");
+      const search = el("inventorySearch").value.trim().toLowerCase();
+      body.innerHTML = "";
+
+      let filtered = state.products;
+      if (search) {
+        filtered = state.products.filter(
+          (p) =>
+            p.name.toLowerCase().includes(search) ||
+            (p.category || "").toLowerCase().includes(search)
+        );
+      }
+
+      if (filtered.length === 0) {
+        body.innerHTML =
+          '<tr><td colspan="6">No products found. Add a product to get started.</td></tr>';
+      } else {
+        filtered.forEach((p, index) => {
+          const tr = document.createElement("tr");
+          const originalIndex = state.products.indexOf(p);
+          const role = state.currentUser?.role;
+
+          const actions = [];
+          actions.push(
+            `<button class="btn btn-outline btn-sm" onclick="editProduct(${originalIndex})">Edit</button>`
+          );
+          if (role === "Admin") {
+            actions.push(
+              `<button class="btn btn-danger btn-sm" onclick="deleteProduct(${originalIndex})">Delete</button>`
+            );
+          }
+
+          tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${p.name}</td>
+            <td>${p.category || "-"}</td>
+            <td>${p.qty}</td>
+            <td>${formatCurrency(p.price)}</td>
+            <td class="flex" style="gap:4px;">${actions.join(" ")}</td>
+          `;
+          body.appendChild(tr);
+        });
+      }
+
+      el("productCountLabel").textContent = `${state.products.length} items`;
+    }
+
+    // ======= Sales =======
+    function resetSaleForm() {
+      el("invoiceNo").value = "";
+      el("saleDate").value = "";
+      el("customerName").value = "";
+      if (el("saleProduct").options.length > 0) {
+        el("saleProduct").selectedIndex = 0;
+      }
+      el("saleQty").value = "1";
+      el("saleAmount").value = "";
+    }
+
+    function updateSaleAmount() {
+      const productName =
+        el("saleProduct").options[el("saleProduct").selectedIndex]?.value;
+      const qty = parseFloat(el("saleQty").value) || 0;
+      const product = state.products.find((p) => p.name === productName);
+      const price = product ? product.price : 0;
+      el("saleAmount").value = formatCurrency(qty * price);
+    }
+
+    function saveSale() {
+      const invoice = el("invoiceNo").value.trim();
+      const date = el("saleDate").value;
+      const customer = el("customerName").value.trim();
+      const product =
+        el("saleProduct").options[el("saleProduct").selectedIndex]?.value;
+      const qty = parseFloat(el("saleQty").value) || 0;
+      const amount = parseFloat(el("saleAmount").value) || 0;
+
+      if (!invoice || !date || !customer || !product || !qty) {
+        alert("All fields are required for sales entry.");
+        return;
+      }
+
+      const sale = { invoice, date, customer, product, qty, amount };
+      state.sales.push(sale);
+
+      // Reduce inventory qty if exists
+      const inv = state.products.find((p) => p.name === product);
+      if (inv) {
+        inv.qty = Math.max(0, inv.qty - qty);
+      }
+
+      saveToStorage();
+      renderSalesTable();
+      renderInventoryTable();
+      populateProductDropdowns();
+      refreshDashboard();
+      el("saleFormInfo").textContent = "Sale saved successfully.";
+      setTimeout(() => (el("saleFormInfo").textContent = ""), 2000);
+      resetSaleForm();
+    }
+
+    function renderSalesTable() {
+      const body = el("salesBody");
+      const filterDate = el("salesFilterDate").value;
+      body.innerHTML = "";
+
+      let rows = state.sales;
+      if (filterDate) {
+        rows = rows.filter((s) => formatDate(s.date) === formatDate(filterDate));
+      }
+
+      if (rows.length === 0) {
+        body.innerHTML =
+          '<tr><td colspan="7">No sales records found.</td></tr>';
+      } else {
+        rows.forEach((s, index) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${s.invoice}</td>
+            <td>${formatDate(s.date)}</td>
+            <td>${s.customer}</td>
+            <td>${s.product}</td>
+            <td>${s.qty}</td>
+            <td>${formatCurrency(s.amount)}</td>
+          `;
+          body.appendChild(tr);
+        });
+      }
+
+      el("salesCountLabel").textContent = `${state.sales.length} invoices`;
+    }
+
+    // ======= Purchase =======
+    function resetPurchaseForm() {
+      el("purchaseId").value = "";
+      el("purchaseDate").value = "";
+      el("supplierName").value = "";
+      if (el("purchaseProduct").options.length > 0) {
+        el("purchaseProduct").selectedIndex = 0;
+      }
+      el("purchaseQty").value = "1";
+      el("purchasePrice").value = "";
+      el("purchaseAmount").value = "";
+    }
+
+    function updatePurchaseAmount() {
+      const qty = parseFloat(el("purchaseQty").value) || 0;
+      const price = parseFloat(el("purchasePrice").value) || 0;
+      el("purchaseAmount").value = formatCurrency(qty * price);
+    }
+
+    function savePurchase() {
+      const role = state.currentUser?.role;
+      if (!role || (role !== "Admin" && role !== "Manager")) {
+        alert("Only Admin and Manager can add purchases.");
+        return;
+      }
+
+      const id = el("purchaseId").value.trim();
+      const date = el("purchaseDate").value;
+      const supplier = el("supplierName").value.trim();
+      const product =
+        el("purchaseProduct").options[
+          el("purchaseProduct").selectedIndex
+        ]?.value;
+      const qty = parseFloat(el("purchaseQty").value) || 0;
+      const price = parseFloat(el("purchasePrice").value) || 0;
+      const amount = parseFloat(el("purchaseAmount").value) || 0;
+
+      if (!id || !date || !supplier || !product || !qty || !price) {
+        alert("All fields are required for purchase entry.");
+        return;
+      }
+
+      const purchase = { id, date, supplier, product, qty, price, amount };
+      state.purchases.push(purchase);
+
+      // Increase inventory qty
+      const inv = state.products.find((p) => p.name === product);
+      if (inv) {
+        inv.qty += qty;
+      }
+
+      saveToStorage();
+      renderPurchaseTable();
+      renderInventoryTable();
+      populateProductDropdowns();
+      refreshDashboard();
+      el("purchaseFormInfo").textContent = "Purchase saved successfully.";
+      setTimeout(() => (el("purchaseFormInfo").textContent = ""), 2000);
+      resetPurchaseForm();
+    }
+
+    function renderPurchaseTable() {
+      const body = el("purchaseBody");
+      const filterDate = el("purchaseFilterDate").value;
+      body.innerHTML = "";
+
+      let rows = state.purchases;
+      if (filterDate) {
+        rows = rows.filter(
+          (p) => formatDate(p.date) === formatDate(filterDate)
+        );
+      }
+
+      if (rows.length === 0) {
+        body.innerHTML =
+          '<tr><td colspan="7">No purchase records found.</td></tr>';
+      } else {
+        rows.forEach((p, index) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${p.id}</td>
+            <td>${formatDate(p.date)}</td>
+            <td>${p.supplier}</td>
+            <td>${p.product}</td>
+            <td>${p.qty}</td>
+            <td>${formatCurrency(p.amount)}</td>
+          `;
+          body.appendChild(tr);
+        });
+      }
+
+      el("purchaseCountLabel").textContent = `${state.purchases.length} entries`;
+    }
+
+    // ======= Dropdowns =======
+    function populateProductDropdowns() {
+      const saleDD = el("saleProduct");
+      const purchaseDD = el("purchaseProduct");
+      saleDD.innerHTML = "";
+      purchaseDD.innerHTML = "";
+
+      if (state.products.length === 0) {
+        const opt = document.createElement("option");
+        opt.textContent = "No products available";
+        opt.value = "";
+        saleDD.appendChild(opt);
+        purchaseDD.appendChild(opt.cloneNode(true));
+        return;
+      }
+
+      state.products.forEach((p) => {
+        const opt1 = document.createElement("option");
+        opt1.textContent = p.name;
+        opt1.value = p.name;
+        saleDD.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.textContent = p.name;
+        opt2.value = p.name;
+        purchaseDD.appendChild(opt2);
+      });
+    }
+
+    // ======= Reports =======
+    function generateReports() {
+      // Inventory Report
+      const invBody = el("inventoryReportBody");
+      invBody.innerHTML = "";
+      let totalStockValue = 0;
+
+      if (state.products.length === 0) {
+        invBody.innerHTML =
+          '<tr><td colspan="6">No products to display.</td></tr>';
+      } else {
+        state.products.forEach((p, index) => {
+          const stockValue = (p.qty || 0) * (p.price || 0);
+          totalStockValue += stockValue;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${p.name}</td>
+            <td>${p.category || "-"}</td>
+            <td>${p.qty}</td>
+            <td>${formatCurrency(p.price)}</td>
+            <td>${formatCurrency(stockValue)}</td>
+          `;
+          invBody.appendChild(tr);
+        });
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td colspan="5" style="text-align:right;font-weight:600;">Total Stock Value</td>
+          <td style="font-weight:600;">${formatCurrency(totalStockValue)}</td>
+        `;
+        invBody.appendChild(tr);
+      }
+
+      // Sales Summary
+      const salesSummaryBody = el("salesSummaryBody");
+      salesSummaryBody.innerHTML = "";
+      const totalInvoices = state.sales.length;
+      const totalSalesAmount = state.sales.reduce(
+        (sum, s) => sum + (s.amount || 0),
+        0
+      );
+
+      const row1 = document.createElement("tr");
+      row1.innerHTML = "<td>Total Invoices</td><td>" + totalInvoices + "</td>";
+      salesSummaryBody.appendChild(row1);
+
+      const row2 = document.createElement("tr");
+      row2.innerHTML =
+        "<td>Total Sales Amount</td><td>" +
+        formatCurrency(totalSalesAmount) +
+        "</td>";
+      salesSummaryBody.appendChild(row2);
+
+      // Product-wise sales
+      const productSummaryBody = el("productSalesSummaryBody");
+      productSummaryBody.innerHTML = "";
+      if (state.sales.length === 0) {
+        productSummaryBody.innerHTML =
+          '<tr><td colspan="4">No sales data available.</td></tr>';
+      } else {
+        const map = {};
+        state.sales.forEach((s) => {
+          if (!map[s.product]) {
+            map[s.product] = { qty: 0, amount: 0 };
+          }
+          map[s.product].qty += s.qty || 0;
+          map[s.product].amount += s.amount || 0;
+        });
+
+        const entries = Object.entries(map);
+        entries.forEach(([product, data], idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>${product}</td>
+            <td>${data.qty}</td>
+            <td>${formatCurrency(data.amount)}</td>
+          `;
+          productSummaryBody.appendChild(tr);
+        });
+      }
+    }
+
+    function printReports() {
+      generateReports();
+      window.print();
+    }
+
+    // ======= Refresh All =======
+    function refreshAll() {
+      renderInventoryTable();
+      renderSalesTable();
+      renderPurchaseTable();
+      populateProductDropdowns();
+      refreshDashboard();
+      generateReports();
+    }
+
+    // ======= Event Binding =======
+    function bindEvents() {
+      el("loginBtn").addEventListener("click", handleLogin);
+      el("logoutBtn").addEventListener("click", handleLogout);
+
+      document
+        .querySelectorAll("nav .nav-btn")
+        .forEach((btn) =>
+          btn.addEventListener("click", () =>
+            showSection(btn.getAttribute("data-section"))
+          )
+        );
+
+      el("hamburgerBtn").addEventListener("click", () => {
+        el("sideNav").classList.toggle("open");
+      });
+
+      // Inventory
+      el("saveProductBtn").addEventListener("click", saveProduct);
+      el("resetProductBtn").addEventListener("click", resetProductForm);
+      el("inventorySearch").addEventListener("input", renderInventoryTable);
+
+      // Sales
+      el("saleProduct").addEventListener("change", updateSaleAmount);
+      el("saleQty").addEventListener("input", updateSaleAmount);
+      el("saveSaleBtn").addEventListener("click", saveSale);
+      el("resetSaleBtn").addEventListener("click", resetSaleForm);
+      el("salesFilterDate").addEventListener("change", renderSalesTable);
+      el("clearSalesFilter").addEventListener("click", () => {
+        el("salesFilterDate").value = "";
+        renderSalesTable();
+      });
+
+      // Purchase
+      el("purchaseQty").addEventListener("input", updatePurchaseAmount);
+      el("purchasePrice").addEventListener("input", updatePurchaseAmount);
+      el("savePurchaseBtn").addEventListener("click", savePurchase);
+      el("resetPurchaseBtn").addEventListener("click", resetPurchaseForm);
+      el("purchaseFilterDate").addEventListener("change", renderPurchaseTable);
+      el("clearPurchaseFilter").addEventListener("click", () => {
+        el("purchaseFilterDate").value = "";
+        renderPurchaseTable();
+      });
+
+      // Reports
+      el("refreshReportsBtn").addEventListener("click", generateReports);
+      el("printReportsBtn").addEventListener("click", printReports);
+    }
+
+    // Expose some functions globally for inline onclick
+    window.editProduct = editProduct;
+    window.deleteProduct = deleteProduct;
+
+    // Initialize
+    document.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
